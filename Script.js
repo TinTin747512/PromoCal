@@ -32,20 +32,20 @@ function createProductBox() {
             <label>โปรโมชั่น</label>
             <div class="input-wrap">
                 <select class="promotion-select">
-                    <option value="0">1.ไม่มีโปรโมชั่น</option>
-                    <option value="13">2.ราคาสมาชิก a บาท</option>
-                    <option value="1">3.ลด a บาทต่อหน่วย</option>
-                    <option value="2">4.ลด a%</option>
-                    <option value="3">5.ซื้อครบ a หน่วย ราคา b บาท</option>
-                    <option value="4">6.ซื้อครบ a หน่วย ลด b บาท</option>
-                    <option value="6">7.ซื้อครบ a หน่วย ลด b%</option>
-                    <option value="8">8.ซื้อครบ a หน่วย เหลือหน่วยละ b บาท</option>
-                    <option value="5">9.ซื้อ a หน่วยขึ้นไป ลด b บาทต่อหน่วย</option>
-                    <option value="7">10.ซื้อ a หน่วยขึ้นไป ลด b%</option>
-                    <option value="9">11.ซื้อ a หน่วยขึ้นไป เหลือหน่วยละ b บาท</option>
-                    <option value="11">12.ซื้อครบ a บาท ลด b บาท</option>
-                    <option value="12">13.ซื้อขั้นต่ำ a บาท ลด b%</option>
-                    <option value="10">14.ซื้อ a แถม b</option>
+                    <option value="0">ไม่มีโปรโมชั่น</option>
+                    <option value="1">1.ราคาสมาชิก a บาท</option>
+                    <option value="2">2.ลด a บาทต่อหน่วย</option>
+                    <option value="3">3.ลด a%</option>
+                    <option value="4">4.ซื้อครบ a หน่วย ราคา b บาท</option>
+                    <option value="5">5.ซื้อครบ a หน่วย ลด b บาท</option>
+                    <option value="6">6.ซื้อครบ a หน่วย ลด b%</option>
+                    <option value="7">7.ซื้อครบ a หน่วย เหลือหน่วยละ b บาท</option>
+                    <option value="8">8.ซื้อ a หน่วยขึ้นไป ลด b บาทต่อหน่วย</option>
+                    <option value="9">9.ซื้อ a หน่วยขึ้นไป ลด b%</option>
+                    <option value="10">10.ซื้อ a หน่วยขึ้นไป เหลือหน่วยละ b บาท</option>
+                    <option value="11">11.ซื้อครบ a บาท ลด b บาท</option>
+                    <option value="12">12.ซื้อครบ a บาท ลด b%</option>
+                    <option value="13">13.ซื้อ a แถม b</option>
                 </select>
             </div>
 
@@ -73,7 +73,7 @@ function createProductBox() {
         }
 
         // โปรโมชั่นที่ใช้เฉพาะ X
-        else if (type === 1 || type === 2 || type === 13) {
+        else if (type === 1 || type === 2 || type === 3) {
             xInput.style.display = "";
             yInput.style.display = "none";
             yInput.value = "";
@@ -171,91 +171,92 @@ function calculatePromotion(price, quantity, promoType, x, y) {
 
     let total = subtotal;
 
-    switch (type) {
-        case 0:
-            total = subtotal;
-            break;
 
-        case 1: // ลด X บาทต่อหน่วย
-            total = (price - x) * quantity;
-            break;
+switch (type) {
+    case 0: // ไม่มีโปรโมชั่น
+        total = subtotal;
+        break;
 
-        case 2: // ลด X%
-            total = subtotal * (1 - Math.min(x, 100) / 100);
-            break;
+    case 1: // ราคาสมาชิก a บาท
+        total = quantity * x;
+        break;
 
-        case 3: // ทุกชุด X หน่วย ราคา Y บาท
-            if (x > 0) {
-                const bundles = Math.floor(quantity / x);
-                const remaining = quantity % x;
-                total = bundles * y + remaining * price;
-            }
-            break;
+    case 2: // ลด a บาทต่อหน่วย
+        total = (price - x) * quantity;
+        break;
 
-        case 4: // ทุกชุด X หน่วย ลด Y บาท
-            if (x > 0) {
-                total = subtotal - Math.floor(quantity / x) * y;
-            }
-            break;
+    case 3: // ลด a%
+        total = subtotal * (1 - Math.min(x, 100) / 100);
+        break;
 
-        case 5: // ซื้อถึง X หน่วย ลด Y บาทต่อหน่วย
-            if (enoughUnits) total = (price - y) * quantity;
-            break;
+    case 4: // ซื้อครบ a หน่วย ราคา b บาท
+        if (x > 0) {
+            const bundles = Math.floor(quantity / x);
+            const remaining = quantity % x;
+            total = bundles * y + remaining * price;
+        }
+        break;
 
-        case 6: // ทุกชุด X หน่วย ลด Y%
-            if (x > 0) {
-                const bundles = Math.floor(quantity / x);
-                const discount =
-                    bundles * x * price * (Math.min(y, 100) / 100);
-                total = subtotal - discount;
-            }
-            break;
+    case 5: // ซื้อครบ a หน่วย ลด b บาท
+        if (x > 0) {
+            total = subtotal - Math.floor(quantity / x) * y;
+        }
+        break;
 
-        case 7: // ซื้อถึง X หน่วย ลด Y%
-            if (enoughUnits) {
-                total = subtotal * (1 - Math.min(y, 100) / 100);
-            }
-            break;
+    case 6: // ซื้อครบ a หน่วย ลด b%
+        if (x > 0) {
+            const bundles = Math.floor(quantity / x);
+            const discount =
+                bundles * x * price * (Math.min(y, 100) / 100);
+            total = subtotal - discount;
+        }
+        break;
 
-        case 8: // ทุกชุด X หน่วย เหลือหน่วยละ Y บาท
-            if (x > 0) {
-                const bundles = Math.floor(quantity / x);
-                const remaining = quantity % x;
-                total = bundles * x * y + remaining * price;
-            }
-            break;
+    case 7: // ซื้อครบ a หน่วย เหลือหน่วยละ b บาท
+        if (x > 0) {
+            const bundles = Math.floor(quantity / x);
+            const remaining = quantity % x;
+            total = bundles * x * y + remaining * price;
+        }
+        break;
 
-        case 9: // ซื้อถึง X หน่วย เหลือหน่วยละ Y บาท
-            if (enoughUnits) total = quantity * y;
-            break;
+    case 8: // ซื้อ a หน่วยขึ้นไป ลด b บาทต่อหน่วย
+        if (enoughUnits) total = (price - y) * quantity;
+        break;
 
-        case 10: // ซื้อ X แถม Y
-    if (x > 0 && y > 0) {
-        const setSize = x + y;
-        const fullSets = Math.floor(quantity / setSize);
-        const remaining = quantity % setSize;
+    case 9: // ซื้อ a หน่วยขึ้นไป ลด b%
+        if (enoughUnits) {
+            total = subtotal * (1 - Math.min(y, 100) / 100);
+        }
+        break;
 
-        // ส่วนที่เหลือ: ถ้าซื้อถึง x แล้ว ที่เกิน x ถือเป็นของแถม (ไม่เกิน y)
-        const freeFromRemaining = Math.min(Math.max(remaining - x, 0), y);
+    case 10: // ซื้อ a หน่วยขึ้นไป เหลือหน่วยละ b บาท
+        if (enoughUnits) total = quantity * y;
+        break;
 
-        const freeUnits = fullSets * y + freeFromRemaining;
-        total = (quantity - freeUnits) * price;
-    }
-    break;
+    case 11: // ซื้อครบ a บาท ลด b บาท
+        if (subtotal >= x) total = subtotal - y;
+        break;
 
-        case 11: // ซื้อครบ X บาท ลด Y บาท
-            if (subtotal >= x) total = subtotal - y;
-            break;
+    case 12: // ซื้อครบ a บาท ลด b%
+        if (subtotal >= x) {
+            total = subtotal * (1 - Math.min(y, 100) / 100);
+        }
+        break;
 
-        case 12: // ซื้อครบ X บาท ลด Y%
-            if (subtotal >= x) {
-                total = subtotal * (1 - Math.min(y, 100) / 100);
-            }
-            break;
+    case 13: // ซื้อ a แถม b
+        if (x > 0 && y > 0) {
+            const setSize = x + y;
+            const fullSets = Math.floor(quantity / setSize);
+            const remaining = quantity % setSize;
 
-        case 13: // ราคาสมาชิก X บาทต่อหน่วย
-            total = quantity * x;
-            break;
+            const freeFromRemaining =
+                Math.min(Math.max(remaining - x, 0), y);
+
+            const freeUnits = fullSets * y + freeFromRemaining;
+            total = (quantity - freeUnits) * price;
+        }
+        break;
 
         default:
             total = subtotal;
