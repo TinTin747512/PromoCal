@@ -55,7 +55,6 @@ function createProductBox() {
                     <option value="11">11.ซื้อครบ a บาท ลด b บาท</option>
                     <option value="12">12.ซื้อครบ a บาท ลด b%</option>
                     <option value="13">13.ซื้อ a แถม b</option>
-                    <option value="14">14.ซื้อครบ a บาท แถม b หน่วย</option>
                 </select>
             </div>
 
