@@ -10,7 +10,16 @@ function createProductBox() {
         <button class="delete-btn" onclick="deleteProduct(this)">×</button>
 
         <input type="text" class="product-name-input"
-               value="ชื่อสินค้า" onclick="this.select()">
+            value="ชื่อสินค้า✏️"
+            onclick="this.select()"
+            oninput="
+                  if (this.value.trim() === '') {
+                      this.value = 'ชื่อสินค้า✏️';
+                      this.style.color = '#777';
+                   } else {
+                       this.style.color = '#333';
+                   }
+                ">
 
         <div class="field">
             <label>ราคาสินค้า<span style="color:#888;">(ต่อหน่วย)</span></label>
@@ -46,6 +55,7 @@ function createProductBox() {
                     <option value="11">11.ซื้อครบ a บาท ลด b บาท</option>
                     <option value="12">12.ซื้อครบ a บาท ลด b%</option>
                     <option value="13">13.ซื้อ a แถม b</option>
+                    <option value="14">14.ซื้อครบ a บาท แถม b หน่วย</option>
                 </select>
             </div>
 
@@ -258,6 +268,13 @@ switch (type) {
         }
         break;
 
+    case 14: // ซื้อครบ a บาท แถม b หน่วย
+        if (subtotal >= x) {
+            const freeUnits = Math.floor(subtotal / x) * y;
+            total = (quantity - freeUnits) * price;
+        }
+        break;
+
         default:
             total = subtotal;
     }
@@ -296,11 +313,11 @@ function calculateGroup(group) {
     const mustBeInteger =
          Number.isInteger(quantity) &&
          (
-            ![3, 4, 5, 6, 7, 8, 9, 10].includes(type) ||
+            ![3, 4, 5, 6, 7, 8, 9, 13].includes(type) ||
            Number.isInteger(x)
         ) &&
         (
-            type !== 10 ||
+            type !== 13 ||
            Number.isInteger(y)
         );
 
@@ -319,7 +336,7 @@ function calculateGroup(group) {
 // คำนวณจำนวนสินค้าที่ได้รับจริง
 let receivedUnits = quantity;
 
-if (Number(promotion) === 10 && x > 0 && y > 0) {
+if (Number(promotion) === 13 && x > 0 && y > 0) {
     const setSize = x + y;
     const remaining = quantity % setSize;
 
@@ -352,10 +369,10 @@ data.sort(function (a, b) {
         return priceA - priceB;
     }
 
-    // เงื่อนไขที่ 2: เป็น Case 10 และค่า X เท่ากัน
+    // เงื่อนไขที่ 2: เป็น Case 13 และค่า X เท่ากัน
     if (
-        a.promotion === 10 &&
-        b.promotion === 10 &&
+        a.promotion === 13 &&
+        b.promotion === 13 &&
         a.x === b.x &&
         a.y !== b.y
     ) {
@@ -430,7 +447,7 @@ data.sort(function (a, b) {
                     ${formatNumber(item.total)} บาท
                 </span>
 
-      ${item.promotion === 10 ? `
+      ${item.promotion === 13 ? `
         <br>
         ได้รับ: ${formatNumber(item.receivedUnits)} หน่วย
 ` : ""}
