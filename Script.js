@@ -55,6 +55,7 @@ function createProductBox() {
                     <option value="11">11.ซื้อครบ a บาท ลด b บาท</option>
                     <option value="12">12.ซื้อครบ a บาท ลด b%</option>
                     <option value="13">13.ซื้อ a แถม b</option>
+                    <option value="14">14.ซื้อครบ a บาท แถม b หน่วย</option>
                 </select>
             </div>
 
@@ -268,9 +269,8 @@ switch (type) {
         break;
 
     case 14: // ซื้อครบ a บาท แถม b หน่วย
-        if (subtotal >= x) {
-            const freeUnits = Math.floor(subtotal / x) * y;
-            total = (quantity - freeUnits) * price;
+        if (x > 0 && y > 0) {
+            total = subtotal;
         }
         break;
 
@@ -316,7 +316,7 @@ function calculateGroup(group) {
            Number.isInteger(x)
         ) &&
         (
-            type !== 13 ||
+            type !== 13 && type !== 14 ||
            Number.isInteger(y)
         );
 
@@ -339,9 +339,17 @@ if (Number(promotion) === 13 && x > 0 && y > 0) {
     const setSize = x + y;
     const remaining = quantity % setSize;
 
-    // ถ้าซื้อเกิน x ในชุดสุดท้าย ให้ได้ของแถมครบ y ของชุดนั้น
     if (remaining >= x) {
         receivedUnits = quantity + (y - (remaining - x));
+    }
+}
+
+if (Number(promotion) === 14 && x > 0 && y > 0) {
+    const subtotal = price * quantity;
+
+    if (subtotal >= x) {
+        const freeUnits = Math.floor(subtotal / x) * y;
+        receivedUnits = quantity + freeUnits;
     }
 }
 
@@ -446,7 +454,7 @@ data.sort(function (a, b) {
                     ${formatNumber(item.total)} บาท
                 </span>
 
-      ${item.promotion === 13 ? `
+    ${[13, 14].includes(item.promotion) ? `
         <br>
         ได้รับ: ${formatNumber(item.receivedUnits)} หน่วย
 ` : ""}
