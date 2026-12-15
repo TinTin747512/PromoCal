@@ -19,7 +19,7 @@ body::before {
     position: fixed;
     inset: 0;
 
-    background-image: url("./BG1.png");
+    background-image: url("./BG1.webp");
     background-size: cover;
     background-position: center;
     background-repeat: repeat;
