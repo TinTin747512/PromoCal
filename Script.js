@@ -376,16 +376,16 @@ data.sort(function (a, b) {
         return priceA - priceB;
     }
 
-    // เงื่อนไขที่ 2: เป็น Case 13 และค่า X เท่ากัน
-    if (
-        a.promotion === 13 &&
-        b.promotion === 13 &&
-        a.x === b.x &&
-        a.y !== b.y
-    ) {
-        // ค่า Y มากกว่าให้อยู่ก่อน
-        return b.y - a.y;
-    }
+    // เงื่อนไขที่ 2: เป็น Case 13 หรือ 14 และค่า X เท่ากัน
+if (
+    [13, 14].includes(a.promotion) &&
+    a.promotion === b.promotion &&
+    a.x === b.x &&
+    a.y !== b.y
+) {
+    // ค่า Y มากกว่าให้อยู่ก่อน
+    return b.y - a.y;
+}
 
     // เงื่อนไขอื่น ๆ คงลำดับเดิม
     return a.index - b.index;
